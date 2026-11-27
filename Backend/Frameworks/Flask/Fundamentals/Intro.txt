@@ -1,0 +1,33 @@
+Flask is a lightweight, open-source web framework written in Python. It is used to develop web applications, 
+    backend systems and REST APIs.
+
+    It handles 
+        - Handling HTTP requests and responses
+        - Creating URL routes
+        - Connecting applications with databases
+        - Processing user input
+        - Developing REST APIs
+        - Managing authentication and sessions
+
+-> Web framework is a collection of tools, libraries and components that simplifies web application 
+    development.
+
+->> Flask is called a 'Micro-framework' because it provides the essential tools needed to build web 
+    applications without forcing developers to use a large set of built-in components.
+
+->> Features:
+        - Lightweight
+        - Flexible
+        - Built-in development server
+        - Jinja2 Template Engine
+        - URL routing 
+        - Extension support
+        - REST API development
+
+->> Flask Architecture:
+        - Client: A user visits a website or sends an API request.
+        - Request: The browser sends an HTTP request to the Flask application.
+        - Routing: Flask identifies the matching URL route.
+        - View Function: The associated Python function executes the required logic.
+        - Database: If necessary, the application retrieves or updates database records.
+        - Response: Flask returns an HTTP response to the client.
