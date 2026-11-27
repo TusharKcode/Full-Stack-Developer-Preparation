@@ -1,0 +1,34 @@
+-> Create & Activate a Virtual Environment : python -m venv venv
+
+-> Install Flask using Pip :    pip install Flask
+-> Verify Installation :        pip show Flask
+-> Installed Version :          python -m flask --version
+
+->> Flask Dependencies
+
+        - Flask	        Main web framework
+        - Werkzeug	    WSGI utilities, request and response handling
+        - Jinja2	    HTML template engine
+        - Click	        Command-line interface
+        - ItsDangerous	Signing and security utilities
+        - Blinker	    Signal support
+
+->> Flask CLI stands for Flask Command Line Interface.
+        - flask --version	Check Flask version
+        - flask --help	    Display available commands
+        - flask run	        Start development server
+        - flask routes	    Display registered routes
+        - flask shell	    Open Flask application shell
+
+->> Flask Environment Variables - to configure application behavior
+        Two important variables are:
+            -> FLASK_APP    - Specifies which Python module contains your Flask application.
+            -> FLASK_DEBUG  - Enables debugging features during development.
+
+->> Flask Requirements.txt
+        records the Python packages required by your project.
+
+    Creating file - pip freeze > requirements.txt
+
+    Installing Dependencies by another developers directly using this file
+        - pip install -r requirements.txt
