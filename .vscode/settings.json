@@ -26,6 +26,7 @@
         "icontains",
         "iexact",
         "IGNORECASE",
+        "Kubelet",
         "lstrip",
         "makemigrations",
         "mmin",

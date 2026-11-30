@@ -1,0 +1,83 @@
+Kubernetes (K8s) is an open-source container orchestration platform. 
+    It automates the deployment, scaling, networking, and management of containerized applications.
+
+    - Kubernetes builds on these concepts by managing containers across a cluster of machines.
+
+-> Ex: Imagine your Django application is running in Docker.
+
+        Initially, you have one container. As users increase, you may need multiple containers.
+        With Docker alone, you can run containers manually or use Compose for a multi-container application.
+        But managing many containers across multiple servers becomes difficult.
+
+->> It helps with - 
+        - Auto-scaling:             Increase or decrease application instances.
+        - Self-healing:             Restart failed containers and replace unhealthy Pods.
+        - Load balancing:           Distribute network traffic.
+        - Rolling updates:          Deploy new versions with controlled changes.
+        - Service discovery:        Allow application components to find each other.
+        - Configuration management: Manage application configuration and secrets.
+
+->> Architecture
+    - A Kubernetes environment is called a cluster.
+
+    It consists of two major parts: ← ↑ → ↓ ↔ ↕
+        ___________________________________________________________________________________
+       |  _______________________________________________________________________________  |
+       | |                            Control Plane                                      | |
+       | |                    (Manages and coordinates the cluster)                      | |
+       | |                                                                               | |
+       | |        API Server                                  Scheduler                  | |
+       | |    (Entry point for cluster communication)         (Selects nodes for Pods)   | |
+       | |                                                                               | |
+       | |        Controller Manager                          etcd                       | |  
+       | |    (Maintains desired state)                       (Stores cluster state)     | |   
+       | |_______________________________________________________________________________| |
+       |                                                                                   |
+       |                                 ↓                                                 |
+       |                     (Coordinates Workloads)                                       |
+       |  _______________________________________________________________________________  |
+       | |           Worker Node 1               |         Worker Node 2                 | |
+       | |   Kubelet                             |   Kubelet                             | |
+       | |   (Communicates with control plane)   |   (Communicates with control plane)   | |
+       | |                                       |                                       | |
+       | |   Container Runtime                   |   Container Runtime                   | |
+       | |   (Runs containers)                   |   (Runs containers)                   | |
+       | |                                       |                                       | | 
+       | |   Pods                                |   Pods                                | |
+       | |   (Contain application containers)    |   (Contain application containers)    | |
+       | |_______________________________________________________________________________| |
+       |___________________________________________________________________________________|
+
+->> Cluster: A group of machines managed by Kubernetes.
+
+->> Node: A machine in the cluster. It can be a physical or virtual machines
+
+->> Pod: The smallest deployable unit in Kubernetes. A Pod contains one or more containers that share 
+                networking and can share storage
+
+->> Deployment: Manages replicated Pods and supports rolling updates and rollback
+
+->> Service: Provides a stable network endpoint for accessing a group of Pod
+
+->> Namespace: Logically separates resources within a cluster.
+
+-> Kubernetes working 
+        Ex:     apiVersion: apps/v1
+                kind: Deployment
+                metadata:
+                name: django-app
+                spec:
+                replicas: 3
+                selector:
+                matchLabels:
+                app: django
+                template:
+                metadata:
+                labels:
+                        app: django
+                spec:
+                containers:
+                        - name: django
+                        image: myuser/django-app:1.0
+                        ports:
+                        - containerPort: 8000
