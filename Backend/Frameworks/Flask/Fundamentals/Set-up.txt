@@ -1,3 +1,5 @@
+← ↑ → ↓ ↔ ↕
+
 -> Create & Activate a Virtual Environment : python -m venv venv
 
 -> Install Flask using Pip :    pip install Flask
@@ -6,19 +8,19 @@
 
 ->> Flask Dependencies
 
-        - Flask	        Main web framework
-        - Werkzeug	    WSGI utilities, request and response handling
-        - Jinja2	    HTML template engine
-        - Click	        Command-line interface
-        - ItsDangerous	Signing and security utilities
-        - Blinker	    Signal support
+        - Flask	                Main web framework
+        - Werkzeug	        WSGI utilities, request and response handling
+        - Jinja2	        HTML template engine
+        - Click	                Command-line interface
+        - ItsDangerous	        Signing and security utilities
+        - Blinker	        Signal support
 
 ->> Flask CLI stands for Flask Command Line Interface.
         - flask --version	Check Flask version
-        - flask --help	    Display available commands
+        - flask --help	        Display available commands
         - flask run	        Start development server
-        - flask routes	    Display registered routes
-        - flask shell	    Open Flask application shell
+        - flask routes	        Display registered routes
+        - flask shell	        Open Flask application shell
 
 ->> Flask Environment Variables - to configure application behavior
         Two important variables are:
@@ -32,3 +34,22 @@
 
     Installing Dependencies by another developers directly using this file
         - pip install -r requirements.txt
+
+->> In app.py 
+
+        - Basic (common) structure
+                from flask import Flask
+                        ↑
+                [framework package]
+                app = Flask(__name__)
+                                ↑
+                        [current Python module]
+                @app.route("/")
+                def home():
+                return "Hello, Flask! Welcome to my first application"
+
+                if __name__ == "__main__":
+                app.run(debug=True)
+
+->> Default server http://127.0.0.1:5000, can also change host & post, if needed.
+        Ex: app.run(host="0.0.0.0", port=5000, debug=True)
