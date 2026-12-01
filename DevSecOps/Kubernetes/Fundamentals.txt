@@ -20,7 +20,7 @@ Kubernetes (K8s) is an open-source container orchestration platform.
 ->> Architecture
     - A Kubernetes environment is called a cluster.
 
-    It consists of two major parts: ← ↑ → ↓ ↔ ↕
+    It consists of two major parts:
         ___________________________________________________________________________________
        |  _______________________________________________________________________________  |
        | |                            Control Plane                                      | |
@@ -33,8 +33,8 @@ Kubernetes (K8s) is an open-source container orchestration platform.
        | |    (Maintains desired state)                       (Stores cluster state)     | |   
        | |_______________________________________________________________________________| |
        |                                                                                   |
-       |                                 ↓                                                 |
-       |                     (Coordinates Workloads)                                       |
+       |                                        ↓                                          |
+       |                              (Coordinates Workloads)                              |
        |  _______________________________________________________________________________  |
        | |           Worker Node 1               |         Worker Node 2                 | |
        | |   Kubelet                             |   Kubelet                             | |
