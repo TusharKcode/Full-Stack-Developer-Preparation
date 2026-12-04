@@ -1,0 +1,118 @@
+Routing is the process of mapping a URL to a specific Python function (called a view function) in a 
+    Flask application.
+    - Routes are case-sensitive. Ex: /About and /about are different paths.
+    - Flask uses the @app.route() decorator to register URL routes.
+
+    Ex:     /dashboard  ->	dashboard() ->	User dashboard
+
+        - When a user visits /dashboard, Flask finds the matching route and executes the dashboard() function.
+
+        Code:   @app.route("/dashboard")
+                def dashboard_page():
+                    return "This is a Dashboard Page of Flask App...."
+
+->> Http Methods - It defines what type of operation a client wants to perform on a server.
+
+        GET	    Retrieve data	        Display all tasks
+        POST	Create data	            Add a new task
+        PUT	    Replace existing data	Update an entire task
+        PATCH	Partially update data	Change task status
+        DELETE	Delete data	            Remove a task
+
+    - By default, Flask routes accept GET requests. To specify other methods, use the methods argument.
+
+        Ex: from flask import Flask, request
+
+            @app.route("/tasks", methods=["GET"])
+            def get_tasks():
+                return "Displaying all tasks...."
+
+            @app.route("/tasks", methods=["POST"])
+            def create_tasks():
+                return "Creating a new task...."
+
+->> Dynamic URL Parameters
+    - Used to pass some information through URL. Instead of creating separate routes for every task, 
+        we can create a dynamic route.
+    - Flask captures the value from the URL and passes it to the view function.
+
+    Ex: When a user clicks a task in your Task Management System, the task ID can identify which database 
+        record should be displayed.
+    
+        @app.route("/tasks/<task_id>")
+        def task_detail(task_id):
+            return f"Task ID: {task_id}"
+
+->> Variable rules & converters
+    -> It specify what type of value a dynamic parameter should accept.
+    -> Converters validate and convert URL parameters before passing them to your view function.
+
+        string	- Text without slashes (default)    Ex: /users/john
+        int	    - Positive integer	                Ex: /tasks/101
+        float   - Floating-point number	            Ex: /price/99.5
+        path	- Text including slashes	        Ex: /files/docs/report.pdf
+        uuid	- UUID value	                    Ex: /orders/uuid-value
+
+    Ex: 
+        - integer converter : /tasks/101
+            @app.route("/tasks/<int:task_id>")
+            def task_detail(task_id):
+                return f"Task ID: {task_id}"
+
+        - float converter : /price/99.5
+            @app.route("/price/<float:amount>")
+            def price(amount):
+                return f"Price: {amount}"
+
+        - path converter : /files/documents/report.pdf
+            @app.route("/files/<path:filename>")
+            def file_detail(filename):
+                return f"File Path: {filename}"
+
+->> URL building using url_for()    
+    - generates URLs using the endpoint name of a view function.
+    - url_for() uses the endpoint name, which by default is the view function's name, not the URL path.
+
+    Ex: 
+        Code:   @app.route("/")
+                def home():
+                    dashboard_url = url_for("dashboard")
+                    return f"Dashboard URL: {dashboard_url}"
+
+                @app.route("/dashboard")
+                def dashboard():
+                    return "Welcome to Dashboard"
+
+->> Query Parameters - allow clients to send additional information through the URL.
+                        Appears after ? in a URL.
+                - Flask accesses query parameters using request.args.
+
+        Ex: /products?category=electronics&sort=price
+
+            Code: 
+                @app.route("/products")
+                def products():
+                    category = request.args.get("category")
+                    sort = request.args.get("sort")
+
+                    return f"Category: {category}, Sort: {sort}"
+
+->> Route Naming and Endpoint Handling
+    - By default, Flask uses the view function name as its endpoint.
+
+        Ex: URL: /dashboard
+            Endpoint: dashboard
+            View function: dashboard()
+
+            # custom endpoint
+                @app.route("/dashboard", endpoint="user_dashboard")
+                def dashboard():
+                    return "Dashboard"
+
+->> Handling Errors
+    -> A 404 error means the requested resource or URL was not found.
+        Ex: http://127.0.0.1:5000/unknown
+            Code: 
+                @app.errorhandler(404)
+                def page_not_found(error):
+                    return "Sorry! Page not found.", 404

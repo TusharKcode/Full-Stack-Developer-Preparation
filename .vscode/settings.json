@@ -16,6 +16,7 @@
         "DPKG",
         "drwxr",
         "endfor",
+        "errorhandler",
         "fetchall",
         "fetchone",
         "fullmatch",
