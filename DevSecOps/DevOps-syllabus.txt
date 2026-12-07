@@ -37,3 +37,18 @@ Module 2: DevSecOps Basics
         a. Containerization 
         b. AWS ECR 
         c. AWS EKS
+
+Kubernetes syllabus
+    - Kubernetes Fundamentals
+    - Kubernetes Environment Setup
+    - Kubernetes Pods
+    - Kubernetes Deployments
+    - Kubernetes Services & Networking
+    - Kubernetes Configuration Management
+    - Kubernetes Storage
+    - Kubernetes Health Checks & Resource Management
+    - Kubernetes Namespaces & Access Control
+    - Kubernetes Autoscaling & Scheduling
+    - Kubernetes Security Basics
+    - Kubernetes Helm & Package Management
+    - Kubernetes Kubernetes Troubleshooting & Best Practices
