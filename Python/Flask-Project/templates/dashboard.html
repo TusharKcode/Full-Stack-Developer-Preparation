@@ -8,6 +8,8 @@ Dashboard
     <h2>Dashboard</h2>
     <p>Manage your application here.</p>
 
+    <button onclick="showMessage()">Click Me</button>
+
     {% if user.is_admin %}
         <h2>Welcome Admin, {{user.name}}<h2>
     {% elif user.name %}

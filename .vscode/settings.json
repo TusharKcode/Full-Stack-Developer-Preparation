@@ -37,6 +37,7 @@
         "Netplan",
         "networkd",
         "nslookup",
+        "onclick",
         "oneline",
         "pgrep",
         "pincode",

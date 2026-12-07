@@ -1,0 +1,36 @@
+Static files are files that Flask serves without dynamically generating their contents for each request.
+
+    CSS	            Styling and layout
+    JavaScript	    Interactivity and frontend logic
+    Images	        Logos, icons, profile pictures
+    Fonts	        Typography
+    Other assets	PDFs, SVGs, etc.
+
+->> Flask uses a directory named static by default to store static files.
+
+    -> Connecting CSS files
+        - Flask provides url_for() to generate the correct URL for static files.
+            'static'    - identifies Flask's static-file endpoint.
+            'filename'  - specifies the file's path inside the static directory.
+            Ex: <link
+                    rel="stylesheet"
+                    href="{{ url_for('static', filename='css/style.css') }}"
+                >
+
+    -> Connecting JS files
+        - JavaScript adds client-side functionality to your HTML pages.
+            
+            Ex: <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    -> Displaying Images
+        - store images inside static/images/ and reference them using url_for().
+
+            Ex: <img
+                    src="{{ url_for('static', filename='images/logo.png') }}"
+                    alt="Application Logo"
+                    width="150"
+                >
+
+->> Template Inheritance with Static files
+    - We can connect CSS and JavaScript once in base.html so all child templates can use them.
+        Similarly, we did in HTML.
