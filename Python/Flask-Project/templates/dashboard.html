@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+    <h2>Dashboard</h2>
+    <p>Manage your application here.</p>
+
+    {% if user.is_admin %}
+        <h2>Welcome Admin, {{user.name}}<h2>
+    {% elif user.name %}
+        <h2>Welcome User, {{user.name}}<h2>
+    {% else %}
+        <h2>Welcome Guest User<h2>
+    {% endif %}
+
+    {% if tasks %}
+        {% for task in tasks %}
+            <div>
+                <h4>{{ loop.index }}. {{ task.title }}</h4>
+
+                {% if task.status == "COMPLETED" %}
+                    <p>Status: Completed</p>
+
+                {% elif task.status == "IN_PROGRESS" %}
+                    <p>Status: In Progress</p>
+
+                {% else %}
+                    <p>Status: Pending</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <p>No tasks available.</p>
+    {% endif %}
+
+{% endblock %}

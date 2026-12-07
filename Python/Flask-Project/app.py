@@ -1,10 +1,14 @@
-from flask import Flask, request
+from flask import Flask, request, render_template
 
 app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello, Flask! Welcome to my first application"
+    return render_template(
+        "home.html", 
+        username="John",
+        role="Python Full Stack Developer"
+    )
 
 @app.route("/about")
 def about_page():
@@ -12,11 +16,34 @@ def about_page():
 
 @app.route("/dashboard")
 def dashboard_page():
-    return "This is a Dashboard Page of Flask App...."
+    user = {
+        "name":"John",
+        "is_admin":True
+    }
+
+    tasks = [
+        {"title": "Learn Flask", "status": "COMPLETED"},
+        {"title": "Practice Jinja2", "status": "PENDING"},
+        {"title": "Build Flask Project", "status": "IN_PROGRESS"}
+    ]
+
+    return render_template(
+        "dashboard.html", user=user, tasks=tasks
+    )
 
 @app.route("/contact")
 def contact_page():
     return "This is a Contact Page of Flask App...."
+
+@app.route("/tasks")
+def tasks():
+    task_list = [
+        "Learn Flask",
+        "Do Practical on Flask concept",
+        "Revise whole learning"
+    ]
+
+    return render_template("tasks.html", tasks=task_list)
 
 # HTTP Methods
 

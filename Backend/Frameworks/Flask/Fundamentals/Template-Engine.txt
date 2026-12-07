@@ -1,0 +1,93 @@
+Jinja2 is Flask's default template engine.
+    It allows you to generate dynamic HTML pages by combining HTML with data from Python.
+
+    - With Jinja2, you can keep HTML in separate template files and pass dynamic data from Python.
+
+->> Jinja2 Syntax
+        -> Used to display variables or evaluate expressions.
+            {{ }}	->    Display expressions	->    {{ username }}
+
+        -> Used for control flow, such as conditions and loops.    
+            {% %}	->    Execute statements	->    {% if user %}
+
+        -> Comments are not displayed in the final HTML output.
+            {# #}	->    Template comments	    ->    {# comment #}
+
+->> Flask automatically looks for HTML templates inside the templates/ directory.
+
+    - Flask/Jinja2 automatically escapes HTML in normal HTML templates.
+    - Avoid using |safe on user-provided content because it can allow malicious HTML or scripts to execute.
+
+        -> Flask provides render_template() to load and render HTML files.
+
+            Ex: 
+                from flask import Flask, render_template
+                @app.route("/")
+                def home():
+                    return render_template("home.html")
+
+        -> Passing Variables from Python to HTML template using keyword argument.
+            The {{ }} syntax displays a variable or evaluates an expression. 
+
+            Ex: # Python Code
+                    @app.route("/")
+                    def home():
+                        return render_template(
+                            "home.html", 
+                            username="John",
+                            role="Python Full Stack Developer"
+                        )
+
+                # HTML Code
+                    <h1>Welcome, {{ username }}</h1>
+                    <p>Your role: {{ role }}</p>
+
+        -> Jinja2 supports conditional statements such as If, else, elif.
+            Ex: In dashboard.html block...
+
+        -> Jinja2 supports Loops, Use {% for %} to iterate over lists, dictionaries, or other iterable data.
+            Ex: tasks.html
+
+            Some useful loops 
+                loop.index	        Current iteration (starts at 1)
+                loop.index0	        Current iteration (starts at 0)
+                loop.first	        True on first iteration
+                loop.last	        True on last iteration
+                loop.length	        Total number of items
+
+                Ex: {% for task in tasks %}
+                        <p>{{ loop.index }}. {{ task }}</p>
+                    {% endfor %}
+
+        -> Jinja2 Filters modify the display of values. They use the pipe (|) symbol.
+            
+            upper	    Converts to uppercase	        {{ name \| upper }}
+            lower	    Converts to lowercase	        {{ name \| lower }}
+            title	    Converts to title case	        {{ name \| title }}
+            length	    Returns length	                {{ tasks \| length }}
+            default	    Provides a fallback value	    {{ username \| default("Guest") }}
+            join	    Joins list elements	            {{ tags \| join(", ") }}
+            escape	    Escapes HTML characters	        {{ description \| escape }}
+
+            Ex: <h2>{{ username | upper }}</h2>
+                <p>Total tasks: {{ tasks | length }}</p>
+
+->> Template Inheritance
+    - It allows multiple pages to share a common layout.
+    - Instead of writing the same navbar, header, and footer on every page, create one base template.
+
+        How?
+            - Create base.html
+            - Then, Extend base.html in home.html & in other files which uses same components.
+
+        Concept:
+            - {% extends %} inherits another template.
+            - {% block %} defines a section that child templates can override.
+            - Common layout remains in base.html.
+            - Each page supplies its own content.
+
+    -> Reusable Templates
+        - Use {% include %} when you want to reuse a small HTML component.        
+
+            extends: Inherits a parent template and overrides its blocks.
+            include: Inserts another template at that location.

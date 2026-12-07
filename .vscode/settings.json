@@ -15,6 +15,7 @@
         "djangorestframework",
         "DPKG",
         "drwxr",
+        "elif",
         "endfor",
         "errorhandler",
         "fetchall",
