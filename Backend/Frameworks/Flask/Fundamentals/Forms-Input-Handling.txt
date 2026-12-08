@@ -1,0 +1,91 @@
+HTML forms allow users to submit information to a web application.
+    Ex: Registration forms, Login forms, Contact forms, Search forms, Task creation forms, Profile update forms
+
+        Code: 
+            <form>
+                <label>Username:</label>
+                <input type="text" name="username">
+
+                <button type="submit">Submit</button>
+            </form>
+
+-> The 'name' attribute is important because Flask uses it to identify submitted form fields.
+->> Flask supports HTTP methods for handling form submissions.
+
+    -> GET
+        - Retrieves data
+        - Data is generally included in URL query parameters
+        - Suitable for search and filters
+        - Can be bookmarked
+
+        Ex: <form method="GET" action="/search">
+                <input type="text" name="query">
+                <button type="submit">Search</button>
+            </form>
+
+            # Output: /search?query=Flask
+
+    -> POST
+        - Submits data
+        - Data is sent in the request body
+        - Suitable for creating or submitting information
+        - Form submission is not normally bookmarked with its body
+        - POST does not automatically encrypt data. Use HTTPS to protect data in transit
+
+        Ex: <form method="POST" action="/register">
+                <input type="text" name="username">
+                <button type="submit">Register</button>
+            </form>
+
+            # Output: The submitted data is sent in the request body rather than appearing in the URL.
+
+=> Handling forms with Flask
+    - Flask provides the 'request' object to access submitted data.
+
+        Ex: for form submission, use request.form
+
+    Working of Registration from 
+        - The browser sends a GET request to /register.
+        - Flask displays register.html.
+        - The user enters their username and email.
+        - The browser submits the form using POST.
+        - Flask reads the submitted values through request.form.
+        - Flask processes the data and returns a response.
+
+    Understanding of request.form
+        - It is a dictionary-like object containing submitted form fields.
+        - .get() is often safer because it returns None when the field is missing instead of raising a KeyError.
+        - Can put default value 
+
+            Ex: username = request.form.get("username")
+                email = request.form.get("email")
+
+                OR
+
+                username = request.form.get("username", "Guest")
+
+    Request Attributes
+        request.form	    Submitted form data
+        request.args	    URL query parameters
+        request.files	    Uploaded files
+        request.method	    HTTP method
+        request.is_json	    Checks whether the request contains JSON
+        request.get_json()  JSON request body
+
+->> Form Validation - checks whether submitted data is correct before processing it.
+    
+    -> HTML Validation - provides built-in validation attributes.
+                            It improves user experience, but it can be bypassed. Always validate data on the 
+                                Flask backend.
+        Useful Attributes: 
+                    required	        Field cannot be empty
+                    minlength	        Minimum text length
+                    maxlength	        Maximum text length
+                    type="email"	    Basic email format validation
+                    min / max	        Numeric or date limits
+                    pattern	            Input pattern restriction
+
+    -> Backend Validation (Basic Ex: app.py)
+        - For real applications, use proper email validation and password hashing before storing passwords.
+
+    -> Displaying Validation errors in Jinja2 

@@ -31,6 +31,8 @@
         "Kubelet",
         "lstrip",
         "makemigrations",
+        "maxlength",
+        "minlength",
         "mmin",
         "myproject",
         "myuser",

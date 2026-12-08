@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template
+from flask import Flask, request, render_template, request
 
 app = Flask(__name__)
 
@@ -44,6 +44,27 @@ def tasks():
     ]
 
     return render_template("tasks.html", tasks=task_list)
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    errors = []
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        if not username:
+            errors.append("Username is required.")
+        elif len(username) < 3:
+            errors.append("Username must contain at least 3 characters.")
+        if not email or "@" not in email:
+            errors.append("Please enter a valid email address.")
+        if len(password) < 8:
+            errors.append("Password must contain at least 8 characters.")
+        if not errors:
+            return "Registration data validated successfully!"
+    return render_template("register.html", errors=errors)
 
 # HTTP Methods
 
