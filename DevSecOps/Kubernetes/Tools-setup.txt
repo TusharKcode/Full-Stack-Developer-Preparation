@@ -1,0 +1,75 @@
+Tools:
+    -> kubectl - Command-line tool for managing Kubernetes clusters.
+
+        Commands: 
+                kubectl version
+                kubectl cluster-info
+                kubectl get nodes
+                kubectl get pods
+                kubectl get deployments
+                kubectl get services
+                kubectl describe pod POD_NAME
+                kubectl logs POD_NAME
+
+        Deployments Commands: 
+            kubectl apply -f deployment.yaml    - creates or updates resources based on the YAML configuration
+            kubectl delete -f deployment.yaml
+            kubectl scale deployment django-app --replicas=5
+
+        Installations: 
+                    sudo apt-get update
+                    sudo apt-get install -y curl ca-certificates
+
+        Download kubectl:
+                        KUBECTL_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt)
+
+                        curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+
+        Verify:
+                curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl.sha256"
+
+                echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+
+            If OK:
+                sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+            Verify:
+                kubectl version --client
+
+
+    -> Minikube - Runs a local Kubernetes cluster for learning and testing.
+                    Minikube uses Docker to create its local Kubernetes node.
+        
+        Commands:
+                minikube stop	            Stop the cluster
+                minikube start	            Start it again
+                minikube status	            Check cluster status
+                minikube pause	            Pause Kubernetes
+                minikube unpause	        Resume Kubernetes
+                minikube delete	            Delete the local cluster
+                minikube profile list	    List Minikube profiles
+
+        Installation:   curl -LO https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+
+                        sudo install minikube-linux-amd64 /usr/local/bin/minikube
+
+                        rm minikube-linux-amd64
+
+        Verify: 
+            minikube version
+
+    -> Docker Desktop - Provides a container runtime and can support Minikube's Docker driver.
+
+
+->> Start Kubernetes cluster
+    - Set Docker as Minikube's default driver:  minikube config set driver docker
+    - Start the cluster:    minikube start --driver=docker
+
+    - Verify cluster:   minikube status
+                        kubectl cluster-info
+                        kubectl get nodes
+                        kubectl get pods -A
+
+    # Output:
+        NAME       STATUS   ROLES           AGE   VERSION
+        minikube   Ready    control-plane   5m    v1.xx.x
