@@ -1,28 +1,56 @@
-<h1>User Registration</h1>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration</title>
+</head>
+<body>
 
-<form method="POST" action="{{ url_for('register') }}">
-        <label>Username:</label>
-        <input type="text" name="username">
+    <h1>Register</h1>
 
-        <br><br>
+    <form method="POST">
 
-        <label>Email:</label>
-        <input type="email" name="email">
+        {{ form.hidden_tag() }}
 
-        <br><br>
+        <div>
+            {{ form.username.label }}
+            {{ form.username() }}
 
-        <button type="submit">Register</button>
-</form>
-
-    {% if errors %}
-
-        <div class="errors">
-            {% for error in errors %}
+            {% for error in form.username.errors %}
                 <p>{{ error }}</p>
             {% endfor %}
         </div>
 
-    {% endif %}
+        <div>
+            {{ form.email.label }}
+            {{ form.email() }}
+
+            {% for error in form.email.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div>
+            {{ form.password.label }}
+            {{ form.password() }}
+
+            {% for error in form.password.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div>
+            <form method="POST" enctype="multipart/form-data">
+
+                <label>Select a file:</label>
+                <input type="file" name="document" required>
+                <button type="submit">Upload</button>
+
+            </form>
+        </div>
+
+        {{ form.submit() }}
+
+    </form>
 
 </body>
 </html>

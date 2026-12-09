@@ -1,6 +1,14 @@
-from flask import Flask, request, render_template, request
+import os
+from flask import Flask, request, render_template, request, redirect, url_for, flash
+from werkzeug.utils import secure_filename
+from forms import RegistrationForm
 
 app = Flask(__name__)
+
+app.config["SECRET_KEY"] = "replace-with-a-secure-random-secret"
+
+UPLOAD_FOLDER = "uploads"
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 @app.route("/")
 def home():
@@ -31,9 +39,21 @@ def dashboard_page():
         "dashboard.html", user=user, tasks=tasks
     )
 
-@app.route("/contact")
-def contact_page():
-    return "This is a Contact Page of Flask App...."
+@app.route("/contact", methods=["GET", "POST"])
+def contact():
+
+    if request.method == "POST":
+
+        name = request.form.get("name", "").strip()
+
+        if not name:
+            flash("Please enter your name.", "error")
+            return redirect(url_for("contact"))
+
+        flash("Form submitted successfully!", "success")
+        return redirect(url_for("contact"))
+
+    return render_template("contact.html")
 
 @app.route("/tasks")
 def tasks():
@@ -47,24 +67,40 @@ def tasks():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
-    errors = []
+    form = RegistrationForm()
 
+    if form.validate_on_submit():
+        username = form.username.data
+        email = form.email.data
+
+        return f"Welcome {username}! Registration successful."
+    return render_template("register.html", form=form)
+
+@app.route("/upload", methods=["GET", "POST"])
+def upload():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "")
+        file = request.files.get("document")
 
-        if not username:
-            errors.append("Username is required.")
-        elif len(username) < 3:
-            errors.append("Username must contain at least 3 characters.")
-        if not email or "@" not in email:
-            errors.append("Please enter a valid email address.")
-        if len(password) < 8:
-            errors.append("Password must contain at least 8 characters.")
-        if not errors:
-            return "Registration data validated successfully!"
-    return render_template("register.html", errors=errors)
+        if file is None or file.filename == "":
+            return "No file selected."
+
+        filename = secure_filename(file.filename)
+
+        if not filename:
+            return "Invalid filename."
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+        file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
+
+        return "File uploaded successfully!"
+
+    return """
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="document">
+            <button type="submit">Upload</button>
+        </form>
+    """
+
+
 
 # HTTP Methods
 

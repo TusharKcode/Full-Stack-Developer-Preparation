@@ -1,0 +1,66 @@
+Using Flask-WTF for Advanced Form Handling
+
+    - For larger applications, manually handling every form and validation rule can become repetitive.
+
+->> Flask-WTF is an extension that integrates WTForms with Flask.
+        It provides:
+            - Form classes
+            - Built-in validators
+            - CSRF protection
+            - Form validation
+            - Easier form management
+
+    -> Installation & Dependencies - pip install Flask-WTF & pip freeze > requirements.txt
+
+    -> Configuration - Flask-WTF uses a secret key for CSRF protection.
+            Ex: from flask import Flask
+                app = Flask(__name__)
+                app.config["SECRET_KEY"] = "replace-with-a-secure-random-secret"
+
+    -> Creation of a Form class (forms.py)
+
+    -> Process form in app.py
+
+            validate_on_submit() checks whether:
+                1. The request is a form submission using POST.
+                2. The submitted form passes validation.
+                3. The CSRF token is valid.
+
+    -> Displaying Flask-WTF form into register.html
+
+->> CSRF Protection - Cross-Site Request Forgery
+    - an attack in which an attacker tricks an authenticated user's browser into submitting an unwanted 
+        request to another website.
+
+    - CSRF protection helps verify that a form submission originated from a legitimate application form.
+    - Use CSRF protection for state-changing browser forms.
+    - JSON APIs commonly use different protections, such as authentication and appropriate request 
+        security controls.
+
+->> Handling File Uploads
+    
+    -> Flask supports file uploads through request.files.
+        - enctype="multipart/form-data" is required for normal browser file uploads.
+
+        Ex: register.html & app.py
+
+    -> File Upload security:
+        - Allow only required file types.
+        - Limit maximum upload size using MAX_CONTENT_LENGTH.
+        - Validate file content, not just the filename extension.
+        - Use safe filenames with secure_filename().
+        - Avoid allowing uploaded files to execute as server-side code.
+        - Store sensitive uploads outside publicly accessible directories.
+        - Consider malware scanning for user-uploaded documents.
+
+        Ex: app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+->> Redirect & Flash messages
+
+    Flask provides:
+        - redirect() → Redirects to another route.
+        - url_for() → Generates a URL.
+        - flash() → Stores a temporary message for the next request.
+
+    - The redirect-after-POST pattern helps prevent accidental repeated form submissions when a user 
+        refreshes the page.
