@@ -1,0 +1,135 @@
+Why ReplicaSets & Deployments are important...b/s imagine your application is serving hundreds of users. 
+    If one Pod crashes, you don't want to manually create another one.
+
+->> ReplicaSets
+    It ensures that a specified number of identical Pods are running at all times.
+    Maintain the desired number of Pod replicas.
+
+        Ex: If Pod 2 crashes, Kubernetes attempts to create a replacement Pod to maintain three replicas.
+        
+            ReplicaSet: django-app
+            Desired replicas: 3
+
+                  ReplicaSet
+                      |
+                ┌─────┼─────┐
+                |     |     |
+              Pod 1 Pod 2 Pod 3
+
+->> Deployment
+    It manages ReplicaSets and provides higher-level application management.
+    It supports:
+                - Creating and managing Pods through ReplicaSets.
+                - Scaling application replicas.
+                - Rolling updates.
+                - Rolling back to previous versions.
+                - Maintaining the desired application state.
+
+->> Working : Let's deploy Nginx using Kubernetes.
+
+        -> Create a YAML file:  nano nginx-deployment.yaml
+
+        -> Add config:  The selector labels must match the Pod template labels. Otherwise, Invalid.
+                        apiVersion: apps/v1                     (Deployment API version)
+                        kind: Deployment                        (Resource type)
+
+                        metadata:
+                            name: nginx-deployment              (Deployment name)
+
+                        spec:
+                            replicas: 3                         (Desired number of Pods)
+                            selector:
+                                matchLabels:                    (Identifies Pods managed by the Deployment)
+                                    app: nginx
+                            template:                           (Defines how Pods should be created)
+                                metadata:
+                                    labels:                     (Labels assigned to new Pods)
+                                        app: nginx
+                                spec:
+                                    containers:
+                                        - name: nginx
+                                        image: nginx:1.27       (Container image to run)
+                                        ports:
+                                            - containerPort: 80
+
+        -> Apply & Verify:
+            - kubectl apply -f nginx-deployment.yaml
+            - kubectl get deployments
+            - kubectl get replicasets
+            - kubectl get pods
+
+        -> Output:
+            NAME                               READY   UP-TO-DATE   AVAILABLE
+            nginx-deployment                   3/3     3            3
+
+
+->> Scaling deployments
+    - Suppose your application receives more traffic and you need five Pods instead of three.
+
+    -> Use:     kubectl scale deployment nginx-deployment --replicas=5
+    -> Verify:  kubectl get pods
+                kubectl get deployment nginx-deployment
+
+    -> To reduce replicas:  kubectl scale deployment nginx-deployment --replicas=2
+        Can also change in YAML & reapply it: kubectl apply -f nginx-deployment.yaml
+
+->> Self-healing in Deployments
+    - Kubernetes replaces failed or deleted Pods, but a Pod's identity and IP address can change.
+        Ex: Suppose your Deployment has three Pods:
+                Desired replicas = 3
+
+                Pod 1 → Running
+                Pod 2 → Running
+                Pod 3 → Running
+
+            -> Now Pod 2 gets deleted:  kubectl delete pod POD_NAME
+
+            -> The ReplicaSet detects that only two Pods remain and creates a replacement.
+
+                    Desired replicas = 3
+
+                    Pod 1 → Running
+                    Pod 2 → Deleted
+                    Pod 3 → Running
+                    New Pod → Created
+
+            -> Check:   kubectl get pods -w
+                - '-w' watches changes continuously.
+
+->> Rolling Updates
+    - Kubernetes creates a new ReplicaSet and gradually replaces Pods according to the Deployment's 
+        rollout strategy.
+    - lets you update an application gradually instead of replacing every Pod simultaneously.
+
+        Ex: Suppose your current Deployment uses:   image: nginx:1.27
+            You want to update it to:   image: nginx:1.28
+
+            -> Update using:            kubectl set image deployment/nginx-deployment nginx=nginx:1.28
+            -> Check rollout status:    kubectl rollout status deployment/nginx-deployment
+            -> View rollout history:    kubectl rollout history deployment/nginx-deployment
+
+->> Rollback Deployments
+    - It helps restore a previously deployed version when a new release causes errors.
+    - It does not automatically reverse database migrations or external data changes.
+        Ex: Suppose the new application version has a problem.
+            
+            - return to the previous Deployment revision:
+                    kubectl rollout undo deployment/nginx-deployment
+
+            - Verify:
+                    kubectl rollout status deployment/nginx-deployment
+                    kubectl get deployment nginx-deployment -o wide
+
+            - roll back to a specific revision:
+                    kubectl rollout undo deployment/nginx-deployment --to-revision=1
+            
+->> Deployment Commands
+
+        kubectl get deployments	                        List Deployments
+        kubectl get replicasets	                        List ReplicaSets
+        kubectl describe deployment NAME	            Inspect Deployment
+        kubectl scale deployment NAME --replicas=3	    Scale replicas
+        kubectl rollout status deployment/NAME	        Check rollout
+        kubectl rollout history deployment/NAME	        View rollout history
+        kubectl rollout undo deployment/NAME	        Roll back
+        kubectl delete deployment NAME	                Delete Deployment

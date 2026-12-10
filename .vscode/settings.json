@@ -53,6 +53,7 @@
         "PYTHONUNBUFFERED",
         "queryset",
         "querysets",
+        "replicasets",
         "resolv",
         "runserver",
         "rwxr",
