@@ -1,0 +1,110 @@
+A Service provides a stable network endpoint for accessing a group of Pods.
+    It helps with:
+                - Stable IP address and DNS name.
+                - Communication between application components.
+                - Load distribution across selected Pods.
+                - Exposing applications inside or outside a cluster.
+
+    -> A Service does not create Pods. Deployments manage Pods; Services provide network access to them.
+    -> A Service uses labels to identify which Pods should receive traffic. The labels must match.
+
+    ->> Types of Kubernetes Services
+            1. ClusterIP (Default)  - exposes an application inside the Kubernetes cluster.
+                                    - Accessible from within the cluster.
+                                    - Not directly accessible from outside the cluster.
+                                    - Useful for internal communication.
+
+                -> Creation
+                    - Create a file :   nano nginx-service.yaml
+                    - Add : 
+                            apiVersion: v1
+                            kind: Service
+
+                            metadata:
+                                name: nginx-service
+
+                            spec:
+                                type: ClusterIP
+                                selector:
+                                    app: nginx
+                                ports:
+                                    - protocol: TCP
+                                        port: 80
+                                        targetPort: 80
+
+                    - Apply it :    kubectl apply -f nginx-service.yaml
+                    - Check :       kubectl get services
+                    - Inspect :     kubectl describe service nginx-service
+                    - Check endpoints : kubectl get endpoints nginx-service
+
+
+            2. NodePort - exposes an application through a port on each eligible cluster node.
+                        - Makes an application reachable through a node's IP and NodePort.
+                        - Commonly used for learning and local testing.
+                        - Usually uses the port range 30000–32767 by default.
+
+                -> Creation
+                    - Create a file :   nano nginx-nodeport.yaml
+                    - Add : 
+                            apiVersion: v1
+                            kind: Service
+
+                            metadata:
+                                name: nginx-nodeport
+
+                            spec:
+                                type: nodeport
+                                selector:
+                                    app: nginx
+                                ports:
+                                    - protocol: TCP
+                                        port: 80
+                                        targetPort: 80
+                                        nodeport: 30080
+
+                    - Apply it :    kubectl apply -f nginx-nodeport.yaml
+                    - Check :       kubectl get services
+
+            3. LoadBalancer - exposes an application through an external load balancer, typically provisioned by 
+                                a supported cloud provider or environment.
+
+                            - Provides an external entry point.
+                            - Commonly used for cloud deployments.
+                            - Distributes incoming traffic to the Service.
+
+                - Create a file :   nano nginx-nodebalancer.yaml
+                    - Add : 
+                            apiVersion: v1
+                            kind: Service
+
+                            metadata:
+                                name: nginx-nodebalancer
+
+                            spec:
+                                type: LoadBalancer
+                                selector:
+                                    app: nginx
+                                ports:
+                                    - protocol: TCP
+                                        port: 80
+                                        targetPort: 80
+
+                    - Apply it :    kubectl apply -f nginx-nodebalancer.yaml
+                    - Check :       kubectl get services
+
+    ->> Kubernetes provides DNS-based Service discovery.
+
+-> Pod-to-Pod communication
+    - Kubernetes networking allows Pods to communicate with each other across nodes, subject to cluster 
+        networking and network policies.
+
+    - A Pod can communicate directly with another Pod using its IP address, but using a Service is 
+        generally preferable because the Service provides a stable endpoint.
+
+-> Port Forwarding
+    - useful when you want temporary local access to a Pod or Service without creating an external Service.
+
+    Ex:     for pod: kubectl port-forward pod/nginx-pod 8080:80
+        for service: kubectl port-forward service/nginx-service 8080:80
+
+        Open - http://localhost:8080

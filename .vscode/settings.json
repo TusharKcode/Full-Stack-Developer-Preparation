@@ -40,6 +40,8 @@
         "myuser",
         "Netplan",
         "networkd",
+        "nodebalancer",
+        "nodeport",
         "nslookup",
         "onclick",
         "oneline",
