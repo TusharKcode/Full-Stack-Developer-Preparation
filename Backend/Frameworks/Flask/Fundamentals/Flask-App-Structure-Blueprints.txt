@@ -1,0 +1,104 @@
+Blueprint
+    - A way to organize related routes, templates, static files, and other application functionality into 
+        reusable components.
+
+    - The Blueprint name is used in endpoint names and URL generation.
+
+    Ex: - Each Blueprint is registered with the main Flask application. 
+             ________________________________________________________________________________
+            |                           Main Flask Application                               |
+            |                   Creates and configures the application                       |
+            |    ____________________________                 __________________________     |
+            |   |Auth Blueprint              |               |Users Blueprint           |    |
+            |   |Login, registration, logout |               |Profiles and user details |    |
+            |   |____________________________|               |__________________________|    |
+            |    _____________________________                ___________________________    |                                                           |
+            |   |Tasks Blueprint              |              |Admin Blueprint            |   |
+            |   |Create, update, delete tasks |              |Administration and reports |   |
+            |   |_____________________________|              |___________________________|   |
+            |________________________________________________________________________________|    
+            
+
+        # Creating a Blueprint
+            Code:
+                from flask import Blueprint
+
+                example_bp = Blueprint("example", __name__)
+                @example_bp.route("/")
+                def example():
+                    return "Example Blueprint"
+
+        # Register
+            Code: app.register_blueprint(example_bp)
+
+    ->> A URL prefix allows you to group routes under a common URL path.
+
+        Code:   from flask import Blueprint
+                tasks_bp = Blueprint("tasks", __name__)
+                @tasks_bp.route("/")
+                def task_list():
+                    return "All Tasks"
+
+                @tasks_bp.route("/create")
+                def create_task():
+                    return "Create Task"
+
+                app.register_blueprint(tasks_bp, url_prefix="/tasks")
+
+->> Application Factory Pattern
+    - means creating the Flask application through a function instead of creating it directly as a global 
+        application instance.
+
+    -> App Configuration:
+        - Flask applications often need different settings for development, testing, and production.
+
+        Ex: app/config.py:
+
+                class Config:
+                    SECRET_KEY = "development-key"
+
+                class DevelopmentConfig(Config):
+                    DEBUG = True
+
+                class TestingConfig(Config):
+                    TESTING = True
+
+                class ProductionConfig(Config):
+                    DEBUG = False
+
+- Routes handle incoming requests and responses.
+- Services handle business logic.
+- Models represent database entities.
+- Templates handle HTML presentation.
+
+->> Flask Extensions
+    - Extensions such as - Flask-SQLAlchemy, Flask-Migrate, Flask-Login, Flask-WTF, Flask-JWT-Extended.
+
+        Ex: app/
+            │
+            ├── __init__.py
+            ├── extensions.py
+            ├── models/
+            ├── routes/
+            └── services/
+
+            # app/extensions.py:
+                from flask_sqlalchemy import SQLAlchemy
+                from flask_migrate import Migrate
+
+                db = SQLAlchemy()
+                migrate = Migrate()
+
+            # init.py:
+                from flask import Flask
+                from app.extensions import db, migrate
+
+                def create_app():
+
+                    app = Flask(__name__)
+                    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///tasks.db"
+
+                    db.init_app(app)
+                    migrate.init_app(app, db)
+
+                    return app
