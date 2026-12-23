@@ -1,5 +1,5 @@
 import os
-from flask import Flask, request, render_template, request, redirect, url_for, flash
+from flask import Flask, request, render_template, request, redirect, url_for, flash, make_response
 from werkzeug.utils import secure_filename
 from forms import RegistrationForm
 
@@ -100,17 +100,18 @@ def upload():
         </form>
     """
 
-
-
 # HTTP Methods
 
-@app.route("/tasks", methods=["GET"])
+@app.route("/tasks", methods=["GET", "POST"])   # Multiple HTTP method
 def get_tasks():
-    return "Displaying all tasks...."
+    if request.method == "GET":
+        return {"message":"Displaying all tasks...."}
+    elif request.method == "POST":
+        return {"message":"Creating new tasks...."}, 201
 
-@app.route("/tasks", methods=["POST"])
-def create_tasks():
-    return "Creating a new task...."
+# @app.route("/tasks", methods=["POST"])
+# def create_tasks():
+#     return "Creating a new task...."
 
 @app.route("/tasks/<int:task_id>", methods=["PUT"])
 def update_tasks(task_id):
@@ -133,6 +134,24 @@ def products():
 @app.errorhandler(404)
 def page_not_found(error):
     return "Sorry! Page not found.", 404
+
+# Request attributes
+@app.route("/request-info")
+def request_info():
+
+    return {
+        "method": request.method,
+        "path": request.path,
+        "url": request.url,
+        "host": request.host
+    }
+
+# Response Object
+@app.route("/custom-response")
+def custom_response():
+    response = make_response("This is a custom Flask response", 200)
+    response.headers["X-App-Name"] = "Task Manager"
+    return response
 
 if __name__ == "__main__":
     app.run(debug=True)

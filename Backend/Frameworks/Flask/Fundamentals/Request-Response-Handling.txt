@@ -1,0 +1,147 @@
+When a user interacts with a web application, the browser sends an HTTP request to the server.
+    Flask processes that request and returns an HTTP response.
+
+->> Flask 'request' object
+    - It provides the request object to access information about incoming HTTP requests.
+
+        Import request: from flask import Flask, request\
+    
+    -> Request attributes:
+        request.method	        HTTP method used
+        request.path	        Requested URL path
+        request.url	            Complete request URL
+        request.host	        Host and port
+        request.headers	        Request headers
+        request.args	        URL query parameters
+        request.form	        Submitted form data
+        request.files	        Uploaded files
+        request.cookies	        Cookies sent by the client
+        request.remote_addr	    Client IP address, when available
+        request.content_type	Request content type
+
+        Ex: 
+            # Code:
+                @app.route("/request-info")
+                def request_info():
+
+                    return {
+                        "method": request.method,
+                        "path": request.path,
+                        "url": request.url,
+                        "host": request.host
+                    }
+
+->> Flask 'response' object
+    - A response is the data Flask sends back to the client.
+    - It may contain response body, HTTP status code, Response headers, Cookies.
+
+    -> Flask automatically converts common return values into responses.
+
+    -> Using make_response() - need more control over a response.
+
+        Ex: 
+            # Code:
+                from flask import Flask, make_response
+
+                @app.route("/custom-response")
+                def custom_response():
+                    response = make_response(
+                        "This is a custom Flask response",
+                        200
+                    )
+                    response.headers["X-App-Name"] = "Task Manager"
+                    return response
+
+->> Working with JSON request and response
+    - To communicate between frontend and backend.
+
+    Ex:
+        # Receiving JSON data - request.get_json() to read a JSON request body.
+
+            @app.route("/api/tasks", methods=["POST"])
+            def create_task():
+                data = request.get_json()
+                title = data.get("title")
+                return {
+                    "message": "Task received",
+                    "title": title
+                }, 201
+
+        # In Postman
+            - request body: {
+                                "title": "Learn Flask",
+                                "status": "PENDING"
+                            }
+            - request header: Content-Type: application/json
+
+        # Returning JSON data
+
+            @app.route("/api/tasks")
+            def get_tasks():
+                tasks = [
+                    {"id": 1, "title": "Learn Flask"},
+                    {"id": 2, "title": "Practice Python"}
+                ]
+                return jsonify(tasks)
+
+->> Working with Request headers
+
+        Content-Type	Describes request or response body format
+        Authorization	Carries authentication credentials
+        Accept	        Indicates acceptable response formats
+        User-Agent	    Identifies the client software
+        Content-Length	Indicates body size in bytes
+
+    Ex: 
+        # reading request headers   
+            
+            @app.route("/headers")
+            def headers():
+                user_agent = request.headers.get("User-Agent")
+                content_type = request.headers.get("Content-Type")
+                return {
+                    "user_agent": user_agent,
+                    "content_type": content_type
+                }
+
+        # adding response header
+
+            @app.route("/headers-response")
+            def headers_response():
+                response = make_response("Custom headers added")
+                response.headers["X-App-Version"] = "1.0"
+                response.headers["X-Developer"] = "Flask"
+                return response
+
+->> Working with Cookies
+    - They are small pieces of data stored by the browser and sent back to the server with matching requests.
+    - Remembering user preferences.
+    - Maintaining session-related information.
+    - Storing non-sensitive UI settings.
+
+    Ex: 
+        # Setting a Cookie
+            @app.route("/set-cookie")
+            def set_cookie():
+                response = make_response("Cookie has been set")
+                response.set_cookie(
+                    "username",
+                    "John",
+                    max_age=3600,
+                    httponly=True,
+                    samesite="Lax"
+                )
+
+        # Reading a Cookie
+            @app.route("/get-cookie")
+            def get_cookie():
+                username = request.cookies.get("username", "Guest")
+                return f"Welcome, {username}"
+
+        # Deleting a Cookie
+            @app.route("/delete-cookie")
+            def delete_cookie():
+                response = make_response("Cookie deleted")
+                response.delete_cookie("username")
+                return response
+
