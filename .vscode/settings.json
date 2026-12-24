@@ -53,6 +53,7 @@
         "PPID",
         "py",
         "pycache",
+        "pymysql",
         "Pythonic",
         "PYTHONUNBUFFERED",
         "queryset",

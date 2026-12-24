@@ -1,0 +1,76 @@
+Database Integration means connecting flask application to a database so that it can permanently store, 
+    retrieve, update and delete information.
+
+    Supported databases with flask:
+        
+        SQLite	        Learning, testing and small applications
+        MySQL	        Full-stack web applications
+        PostgreSQL	    Scalable and production applications
+        MariaDB	        MySQL-compatible applications
+
+->> Flask SQL-Alchemy
+    - a Flask extension that integrates SQLAlchemy ORM with Flask.
+    - helps you interact with databases using Python classes and objects
+
+    Ex: 
+        # SQL query -   INSERT INTO tasks (title, status)
+                        VALUES ('Learn Flask', 'PENDING');
+
+        # SQLAlchemy ORM:
+            task = Task(
+                title="Learn Flask",
+                status="PENDING"
+            )
+
+            db.session.add(task)
+            db.session.commit()
+
+
+        - ORM	        Object Relational Mapping
+        - Model	        Python class representing a database table
+        - Column	    Field in a database table
+        - Primary Key	Unique identifier for each record
+        - Session	    Manages database operations and transactions
+        - Commit	    Saves pending database changes
+        - Query	        Retrieves information from the database
+
+    -> Installation & setup
+
+        - Install Flask-SQLAlchemy:     pip install Flask-SQLAlchemy
+        - For MySQL, install PyMySQL:   pip install PyMySQL
+
+    -> Update Dependency:   pip freeze > requirements.txt
+
+    -> Configure Database
+        - Create extension.py - initializes Flask extensions separately from the application, allows 
+                                different parts of the application to import and use the same database 
+                                extension without creating circular imports.
+
+        - Create config.py
+            for MySQL: SQLALCHEMY_DATABASE_URI = (
+                            "mysql+pymysql://username:password@localhost/task_db")
+        
+        - Update app/__init__.py
+            db.init_app(app) connects the database extension to your Flask application.
+
+        - Create Database Model 
+
+            db.create_all() does not update existing tables when your model changes.
+            For real projects, use Flask-Migrate and Alembic.
+
+->> Handling Database Errors
+    - Use try-except and rollback when a transaction fails.
+
+        Ex: 
+            # try-except
+                from sqlalchemy.exc import SQLAlchemyError
+
+                try:
+                    db.session.add(task)
+                    db.session.commit()
+
+                except SQLAlchemyError:
+                    db.session.rollback()
+                    raise
+
+    - rollback() - resets the failed transaction so the session can be used for subsequent database operations                
