@@ -1,0 +1,27 @@
+Database Migration
+    - managing changes to the database schema over time.    
+    Ex: adding/removing columns, its data type, and much more..
+
+->> Flask Migrate 
+    - extension that manages SQLAlchemy database migrations using Alembic
+    - uses Alembic internally
+    - update database structures without manually recreating tables
+
+    -> Setup
+        - Install:      pip install Flask-Migrate
+        - Initialize:   
+            # extension.py: from flask_migrate import Migrate
+                            migrate = Migrate()
+
+            # __init__.py:  migrate.init_app(app, db)
+
+    -> Working with Migrate commands
+        - Initialize migrations:    Creates a migrations/ directory.
+            flask --app run.py db init
+
+        - Generate migration:   Detects model changes and generates a migration script.
+            flask --app run.py db migrate -m "Create task table"
+
+        - Apply migration:                  flask --app run.py db upgrade
+        - View migration history:           flask --app run.py db history
+        - Roll back the latest migration:   flask --app run.py db downgrade
