@@ -1,0 +1,114 @@
+In real-world applications, database tables are connected to each other.
+    Ex: Task Management System may have:
+            - Users
+            - Tasks
+            - Categories
+
+    ->> One-to-One relationship
+        - One record in Table A is connected to one record in Table B.
+            Ex: One user has one profile.
+
+    ->> One-to-Many relationship
+        - One record in Table A can be connected to many records in Table B.
+            Ex: One user can create multiple tasks.
+
+    ->> Many-to-Many relationship
+        - Multiple records in Table A can be connected to many records in Table B.
+            Ex: One Student can enroll in multiple courses.
+                One Course can have multiple Students.
+
+-> Foreign Key
+    - Connects one table to another.
+        Ex: user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+            
+            - user_id belongs to the Task table.
+            - user.id belongs to the User table.
+            - The foreign key maintains referential integrity.
+
+-> Filtering records
+    Ex: # Codes
+            tasks = db.session.execute(
+                db.select(Task).where(
+                    Task.status == "PENDING")).scalars().all()
+
+            - Multiple conditions
+            tasks = db.session.execute(
+                db.select(Task).where(
+                    Task.status == "PENDING",
+                    Task.priority == "HIGH")).scalars().all()
+
+-> Using OR conditions  
+    Ex: from sqlalchemy import or_
+        tasks = db.session.execute(db.select(Task).where(or_(
+                    Task.priority == "HIGH",
+                    Task.priority == "MEDIUM"))).scalars().all()
+
+-> Sorting records
+    - Ascending order
+        Ex: tasks = db.session.execute(db.select(Task).order_by(Task.title.asc())).scalars().all()
+
+    - Descending order
+        Ex: tasks = db.session.execute(db.select(Task).order_by(Task.created_at.desc())).scalars().all()
+
+-> Limiting results
+    Ex: tasks = db.session.execute(db.select(Task).limit(10)).scalars().all()
+
+-> Search using LIKE - performs case-insensitive matching on databases
+    Ex: tasks = db.session.execute(db.select(Task).where(Task.title.ilike("%flask%"))).scalars().all()
+
+-> Counting records
+    Ex: from sqlalchemy import func
+        total_tasks = db.session.scalar(db.select(func.count()).select_from(Task))
+
+->> SQL JOINS operations with SQLAlchemy
+
+    - JOIN combines data from multiple tables using related columns.
+        INNER JOIN	    - Returns matching records from both tables
+        LEFT JOIN	    - Returns all left-table records and matching right-table records
+        RIGHT JOIN	    - Returns all right-table records and matching left-table records
+        FULL OUTER JOIN	- Returns matching and non-matching records from both tables
+
+    Ex: 
+        stmt = (db.select(Task, User).join(User, Task.user_id == User.id))
+        results = db.session.execute(stmt).all()
+        for task, user in results:
+            print(task.title, user.username)
+
+        stmt = db.select(Task).join(Task.user)
+        tasks = db.session.execute(stmt).scalars().all()    # INNER JOIN
+
+->> Loading 
+
+    Ex: Suppose you retrieve 100 users and then access each user's tasks.
+
+            With ordinary lazy loading, SQLAlchemy may execute:
+            - One query to retrieve users.
+            - Additional queries to retrieve each user's tasks.
+            
+            This can cause the N+1 query problem.
+
+    -> Lazy Loading
+        - Related records are loaded when you access the relationship.
+        - Useful when related data is rarely needed.
+        - Can cause many queries
+            Ex: users = db.session.execute(db.select(User)).scalars().all()
+                for user in users:
+                    print(user.tasks)
+
+    -> Eager Loading
+        - Using selectinload(), Related records are loaded as part of the initial query strategy.
+        - Useful when related data is regularly needed
+        - Can reduce unnecessary queries
+        - Other loading strategies include: joinedload(), selectinload(), subqueryload()
+            Ex: from sqlalchemy.orm import selectinload
+                stmt = db.select(User).options(selectinload(User.tasks))
+                users = db.session.execute(stmt).scalars().all()
+                for user in users:
+                    print(user.tasks)
+
+->> Database performance and optimization
+    -> Indexing - improve lookup performance for frequently searched columns
+    -> Pagination - Instead of retrieving thousands of records at once, use per page records.
+    -> Avoid N+1 queries - Use appropriate eager-loading strategies.
+    -> Select only required columns
+    -> Use Transactions and Monitor SQL queries
