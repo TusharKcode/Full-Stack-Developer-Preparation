@@ -40,6 +40,7 @@
         "maxlength",
         "minlength",
         "mmin",
+        "mypassword",
         "myproject",
         "myuser",
         "Netplan",

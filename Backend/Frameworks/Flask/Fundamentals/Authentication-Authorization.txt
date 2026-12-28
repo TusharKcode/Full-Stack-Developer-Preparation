@@ -1,0 +1,128 @@
+->> Authentication verifies who a user is
+    Ex: - User enters email and password.
+        - Application verifies the credentials.
+        - User is logged in.
+
+->> Authorization determines what an authenticated user is allowed to do.
+    Ex: - A normal user can view and manage their own tasks.
+        - An admin can manage users and view all tasks.
+
+    -> Role-based access control
+        Ex: User	Manage their own tasks
+            Admin	Manage users and access administrative features
+
+            # Code
+                - app/utils/decorators.py
+                - app/routes/auth_routes.py
+
+->> Password Hashing
+    - An algorithm transforms a password into a one-way hash that can be verified later.
+    - Hashing is one-way; the original password is not retrieved from the hash.
+    - Flask applications commonly use Werkzeug's password hashing utilities.
+    - Never use plain MD5 or SHA-256 alone for password storage.
+
+    Ex: # Code
+            from werkzeug.security import generate_password_hash
+            password = "mypassword123"
+            hashed_password = generate_password_hash(password)
+            print(hashed_password)
+
+            from werkzeug.security import check_password_hash
+            is_valid = check_password_hash(hashed_password, "mypassword123")
+            print(is_valid)     # True
+
+->> Flask Login
+    - A Flask extension that manages user login sessions and authentication status.
+    - It helps with:    - Logging users in/out.
+                        - Remembering authenticated users.
+                        - Protecting routes.
+                        - Identifying the currently logged-in user.
+    - Flask-Login stores the user's ID in Flask's session. The browser receives a session cookie to 
+        identify that session on subsequent requests.
+
+    -> Installation - pip install Flask-Login
+    -> Configurations
+        - extensions.py:    from flask_login import LoginManager
+                            from app.models.user import User
+                            login_manager = LoginManager()
+
+                            @login_manager.user_loader
+                            def load_user(user_id):
+                                return db.session.get(User, int(user_id))
+
+        - app/init.py:  from app.extensions import login_manager
+                        login_manager.init_app(app)
+                        login_manager.login_view = "auth.login"
+
+            # user registration
+        - app/routes/auth_routes.py:   
+                                from flask import Blueprint, request, jsonify
+                                from app.extensions import db
+                                from app.models.user import User
+
+                                auth_bp = Blueprint("auth", __name__)
+
+            # user login    
+
+        - app/models/user.py:   from flask_login import UserMixin
+                                class User(UserMixin, db.Model):
+                                    # Keep the existing model fields and methods.
+                                    ...
+
+            # UserMixin provides properties and methods
+                - is_authenticated, is_active, is_anonymous, get_id()
+
+-> Protecting Routes with @login_required
+    - Protects a route from unauthenticated access
+
+    Ex: from flask_login import login_required, current_user
+        @auth_bp.route("/profile")
+        @login_required
+        def profile():
+            return jsonify({
+                "username": current_user.username,
+                "email": current_user.email
+            })
+
+-> Session Management
+    - Flask uses sessions to maintain information across multiple HTTP requests.
+    - Flask's default session cookie is signed, not encrypted. Don't store passwords or sensitive 
+        private information in it.
+
+        Ex: 1. User logs in.
+            2. Flask creates an authenticated session.
+            3. Browser sends its session cookie with subsequent requests.
+            4. Flask identifies the user.
+            5. User logs out and the authenticated session is cleared.
+
+    - Config secret key:
+        # config.py:
+            import os
+            class Config:
+                SECRET_KEY = os.environ.get("SECRET_KEY")
+                SQLALCHEMY_DATABASE_URI = "sqlite:///tasks.db"
+                SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+        # .env:
+            $env:SECRET_KEY = "your-long-random-secret"
+
+-> JWT (Token based Authentication)
+    - Installation:     pip install Flask-JWT-Extended
+
+    - Config:   from flask_jwt_extended import JWTManager
+                jwt = JWTManager()
+
+    - Initialize:   jwt.init_app(app)
+
+        # access token for user credential
+            from flask_jwt_extended import create_access_token
+            access_token = create_access_token(identity=str(user.id))
+
+        # api endpoint
+            from flask_jwt_extended import jwt_required, get_jwt_identity
+            @task_bp.route("/api/profile")
+            @jwt_required()
+            def api_profile():
+                user_id = get_jwt_identity()
+                return {"user_id": user_id}
+
