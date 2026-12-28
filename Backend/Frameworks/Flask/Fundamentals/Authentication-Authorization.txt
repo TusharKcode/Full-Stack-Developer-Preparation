@@ -125,4 +125,3 @@
             def api_profile():
                 user_id = get_jwt_identity()
                 return {"user_id": user_id}
-
