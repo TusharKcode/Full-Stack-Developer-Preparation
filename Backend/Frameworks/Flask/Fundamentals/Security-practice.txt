@@ -1,0 +1,149 @@
+->> CSRF (Cross-Site Request Forgery) is an attack where a malicious website tricks an authenticated user's 
+        browser into sending an unwanted request to another website. 
+
+    -> CSRF protection is particularly important when authentication relies on cookies that browsers send 
+        automatically.
+
+    -> Enabling CSRF protection
+        - Install:  pip install Flask-WTF
+        - App setup:    from flask_wtf.csrf import CSRFProtect
+
+                        csrf = CSRFProtect()
+                        def create_app():
+                            app = Flask(__name__)
+                            app.config["SECRET_KEY"] = "your-secret-key"
+                            csrf.init_app(app)
+                            return app
+
+        - CSRF token:   <form method="POST">
+                            {{ form.hidden_tag() }}
+                            {{ form.title.label }}
+                            {{ form.title() }}
+                            <button type="submit">Create Task</button>
+                        </form>
+
+    -> For AJAX or fetch requests, include the token in the X-CSRFToken header.
+        A session-authenticated JSON API also needs CSRF protection; CORS alone does not prevent CSRF.
+
+        Ex: fetch("/tasks", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ title: "Learn Flask Security" })
+            });
+
+->> XSS Prevention
+    - Cross-Site Scripting happens when an attacker injects malicious JavaScript into a webpage that other 
+        users open.
+
+        Ex: <script>alert("Your account is hacked!")</script>
+
+    -> Process:
+        - Jinja2 automatically escapes HTML in normal templates.
+        - Avoid using the safe filter with untrusted user input.
+        - Escape user-generated content before displaying it in HTML contexts.
+        - Avoid inserting untrusted strings into JavaScript or HTML using unsafe DOM methods.
+        - Use a Content Security Policy (CSP) to restrict which scripts and resources browsers can load.
+
+->> SQL Injection Prevention
+    - occurs when an attacker manipulates SQL queries through user input.
+
+        Ex: email = request.form.get("email")
+            query = f"SELECT * FROM users WHERE email = '{email}'"
+
+    -> SQLAlchemy ORM is secure approach, safely binds the supplied value rather than treating 
+        it as SQL code.
+
+->> Secure Password Hashing
+    - Use Werkzeug's password hashing functions, designed for password storage.
+    - Use a modern password-hashing algorithm such as scrypt or Argon2id.
+
+        Ex: from werkzeug.security import (generate_password_hash, check_password_hash)
+            hashed_password = generate_password_hash(password)      # During registration
+            if check_password_hash(user.password_hash, password):   # During login
+                print("Login successful")
+
+->> Input Validation & Sanitation
+    - Validation checks whether input meets the application's requirements.
+    - Sanitization transforms or removes unwanted content where appropriate.
+
+    - For a REST API, you can use schema validation libraries such as Marshmallow.
+    - Client-side validation is useful for user experience, but server-side validation is mandatory 
+        because clients can bypass browser checks.
+
+->> Secure File Uploads
+    - can introduce malicious files, oversized uploads, and path traversal vulnerabilities.
+
+        Ex: from werkzeug.utils import secure_filename
+            from pathlib import Path
+            import uuid
+
+            UPLOAD_FOLDER = Path("uploads")
+            ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "pdf"}
+            def allowed_file(filename):
+                return ("." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS)
+            file = request.files.get("file")
+            if file and allowed_file(file.filename):
+                extension = file.filename.rsplit(".", 1)[1].lower()
+                safe_name = secure_filename(file.filename)
+                unique_name = f"{uuid.uuid4().hex}.{extension}"
+                UPLOAD_FOLDER.mkdir(exist_ok=True)
+                file.save(UPLOAD_FOLDER / unique_name)\
+
+->> CORS Security
+    - Cross-Origin Resource Sharing controls which browser origins can access resources from your backend.
+
+    -> Setup:
+        - Install:  pip install flask-cors
+        - Config:   from flask_cors import CORS
+                    CORS(app, resources={r"/api/*": {"origins": ["http://localhost:5173"]}})
+
+->> Rate Limiting and Brute-Force Protection
+    - Rate Limiting restricts how frequently a user or client can call an endpoint.
+
+        -> Setup:
+            - Install:  pip install Flask-Limiter
+            - app:  from flask_limiter import Limiter
+                    from flask_limiter.util import get_remote_address
+                    limiter = Limiter(key_func=get_remote_address)
+                    def create_app():
+                        app = Flask(__name__)
+                        limiter.init_app(app)
+                        return app
+
+            - apply to login route:
+                @auth_bp.route("/login", methods=["POST"])
+                @limiter.limit("5 per minute")
+                def login():
+                    return "Login endpoint"
+
+->> Security Headers - tell browsers how to handle your application's content.
+
+        X-Content-Type-Options	    Prevents MIME-type sniffing
+        X-Frame-Options	            Helps prevent clickjacking
+        Strict-Transport-Security	Encourages HTTPS connections
+        Content-Security-Policy	    Restricts allowed content sources
+        Referrer-Policy	            Controls referrer information
+
+    Ex: @app.after_request
+        def add_security_headers(response):
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "SAMEORIGIN"
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            return response
+
+->> Authorization & IDOR Protection
+    - Insecure Direct Object Reference happens when users can access or modify resources belonging to 
+        someone else by changing an identifier.
+
+    - Always check ownership or permissions before displaying, editing, or deleting a resource.
+
+->> Dependency Updates & Security Testing
+    - Outdated dependencies may contain known vulnerabilities.
+    - Use pip-audit to check installed Python packages.
+    - Use Postman for API security checks.
+
+    Install & run:      pip install pip-audit
+                        pip-audit                        
