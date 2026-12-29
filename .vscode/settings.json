@@ -76,6 +76,7 @@
         "tablename",
         "taskdb",
         "taskuser",
+        "timedelta",
         "traceroute",
         "truncatewords",
         "tuln",

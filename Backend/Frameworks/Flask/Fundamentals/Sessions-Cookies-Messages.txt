@@ -1,0 +1,121 @@
+->> HTTP State Management - stateless protocol
+      - The server doesn't automatically remember previous requests.
+
+->> Flask Session
+      - session allows an application to maintain information across multiple requests from the same user.
+      - Flask provides a built-in session object.        
+      - By default, Flask uses signed client-side session cookies.                 
+
+    => Working
+         - Import:   from flask import Flask, session
+                     app = Flask(__name__)
+
+         - Configure:    app.config["SECRET_KEY"] = "your-secret-key"
+            (secret key)
+
+         - store session data:   @app.route("/login")
+                                 def login():
+                                    session["username"] = "John"
+                                    session["logged_in"] = True
+                                    return "Login successful"
+
+         - retrieve session data:   @app.route("/dashboard")
+                                    def dashboard():
+                                       username = session.get("username")
+                                       return f"Welcome {username}"
+
+         - Delete / Clear session:  session.pop("username", None)
+                                    session.clear()
+
+    => Session Configuration
+        SECRET_KEY                  Signs session cookies
+        SESSION_COOKIE_NAME	      Sets the cookie name
+        SESSION_COOKIE_HTTPONLY	   Prevents JavaScript access
+        SESSION_COOKIE_SECURE	      Sends cookies only over HTTPS
+        SESSION_COOKIE_SAMESITE	   Controls cross-site cookie behavior
+        PERMANENT_SESSION_LIFETIME	Controls permanent session lifetime    
+
+        Ex:    from datetime import timedelta
+               import os
+               class Config:
+                  SECRET_KEY = os.environ.get("SECRET_KEY")
+                  SESSION_COOKIE_NAME = "flask_session"
+                  SESSION_COOKIE_HTTPONLY = True
+                  SESSION_COOKIE_SECURE = True
+                  SESSION_COOKIE_SAMESITE = "Lax"
+                  PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+
+=> Cookies
+   - small pieces of data stored in the user's browser.
+   - Used for: Remembering preferences, Maintaining sessions, Saving language selection, 
+               Tracking shopping cart identifiers, Remembering non-sensitive UI settings.
+
+   - Flask allows you to set and read cookies through response objects and request objects.
+
+   => Working:
+      -> Set a Cookie:
+                     from flask import make_response
+                     @app.route("/set-cookie")
+                     def set_cookie():
+                        response = make_response("Cookie created")
+                        response.set_cookie("username", "John", max_age=3600)
+                        return response
+
+      -> Read a Cookie: 
+                        from flask import request
+                        @app.route("/get-cookie")
+                        def get_cookie():
+                           username = request.cookies.get("username")
+                           return f"Username: {username}"
+
+      -> Delete a Cookie: 
+                        @app.route("/delete-cookie")
+                        def delete_cookie():
+                           response = make_response("Cookie deleted")
+                           response.delete_cookie("username")
+                           return response
+
+   => Security Attributes: 
+         response.set_cookie(
+            "user_preference",
+            "dark",
+            max_age=3600,
+            httponly=True,
+            secure=True,
+            samesite="Lax"
+         )
+
+=> Flash Messages
+   - temporary notifications displayed to users after an action
+   - Flask provides the flash() function for this.
+
+   => Working:
+      -> Import:  from flask import flash
+      -> Create:  @app.route("/success")
+                  def success():
+                     flash("Your task was created successfully!")
+                     return "Task operation completed"
+
+      -> Display with template (jinja2)
+         {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+               <p>{{ message }}</p>
+            {% endfor %}
+         {% endwith %}
+
+=> Remember Me functionality
+   - Many applications offer a "Remember Me" checkbox on the login page.
+   - This allows users to remain authenticated beyond the normal browser session, depending on the 
+      configured expiration.
+
+   -> Flask-Login supports this functionality:
+      
+      Ex:   from flask_login import login_user
+            login_user(user, remember=True)
+
+            # can config durations as well
+               from datetime import timedelta
+               app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=7)
+               app.config["REMEMBER_COOKIE_HTTPONLY"] = True
+               app.config["REMEMBER_COOKIE_SECURE"] = True
+               app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
