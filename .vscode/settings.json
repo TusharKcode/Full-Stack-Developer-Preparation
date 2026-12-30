@@ -8,6 +8,7 @@
         "authtoken",
         "AUTOINCREMENT",
         "autoremove",
+        "blocklist",
         "chgrp",
         "clickjacking",
         "collectstatic",

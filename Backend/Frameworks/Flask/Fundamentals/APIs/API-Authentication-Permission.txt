@@ -1,0 +1,64 @@
+API authentication verifies the identity of a client or user making an API request.
+
+    For example, consider a Task Management System:
+                                - A user registers an account.
+                                - The user logs in.
+                                - Flask verifies the credentials.
+                                - Flask issues an authentication token.
+                                - React sends that token with subsequent API requests.
+                                - Flask verifies the token before allowing access to protected resources.
+
+->> Authentication Methods
+    Basic Authentication	Username and password encoded in HTTP headers	Simple integrations, usually 
+                                                                                over HTTPS
+    Session Authentication	Server-managed login session using cookies	    Traditional web applications
+    Token Authentication	Client sends an authentication token	        REST APIs
+    JWT Authentication	    Signed JSON Web Token	                        React + Flask applications
+    API Key Authentication	Client sends a registered API key	            Service-to-service access
+
+->> JWT stands for JSON Web Token.
+    - A compact, signed token used to transmit claims between parties.
+    - JWTs are stateless by default. Logging out on the frontend does not automatically invalidate a 
+        token already issued by the backend.
+        In production, use Redis or a database-backed blocklist and consider revoking refresh tokens 
+        as well as access tokens.
+
+        Structure:
+                                  Header
+                        Token type and signing algorithm
+                                    +
+                                  Payload
+                        Claims such as user ID and expiration
+                                    +
+                                 Signature
+                        Verifies token integrity and authenticity
+
+    -> Uses 2 token types:
+        Access Token
+            - Used to access protected API endpoints.
+            - Usually has a short expiration time.
+            - Sent with API requests.
+
+        Refresh Token
+            - Used to obtain a new access token.
+            - Usually has a longer expiration time.
+            - Should be protected carefully.
+
+->> RBAC means Role-Based Access Control.
+    - Users receive roles, and roles determine which operations they can perform.
+    - JWT claims represent information from the time the token was issued. 
+        If a user's role changes, an existing token may still contain the old role until it expires 
+            or is revoked. 
+        Use short-lived tokens and a server-side permission check when immediate role changes must 
+            take effect.
+
+->> Token Storage (!!)
+
+    - JavaScript memory	    Not persisted across reloads	Lost on page refresh
+    - localStorage	        Easy to use and persistent	    Accessible to JavaScript; XSS can steal tokens
+    - sessionStorage	    Cleared when tab session ends	Also accessible to JavaScript
+    - HttpOnly cookie	    Not accessible to JavaScript	Requires CSRF protection and secure cookie 
+                                                                configuration
+
+    - For a production browser application, using short-lived access tokens in memory and refresh tokens 
+        in Secure, HttpOnly cookies with appropriate SameSite and CSRF protection.
