@@ -1,0 +1,74 @@
+->> Flask-RESTful is an extension for Flask that helps developers build REST APIs using 
+    resource-oriented classes.
+
+    Ex: 
+        # Normal API                                |   # With Flask-RESTful
+                                                    |   
+        @app.route("/api/tasks", methods=["GET"])   |   class TaskResource(Resource):
+        def get_tasks():                            |   def get(self):
+            return jsonify(tasks)                   |       return {"message": "Get all tasks"}
+                                                    |   
+        @app.route("/api/tasks", methods=["POST"])  |   def post(self):
+        def create_task():                          |       return {"message": "Create a task"}
+
+    -> Setup:
+        - Install:  pip install flask-restful
+        - Import:   from flask import Flask   
+                    from flask_restful import Api, Resource
+        - Setting up
+            app.py: app = Flask(__name__)
+                    api = Api(app)
+                    class HomeResource(Resource):
+                        def get(self):
+                            return {"message": "Welcome to Flask RESTful API", "status": "success"}
+                    api.add_resource(HomeResource, "/api/home")
+                    if __name__ == "__main__":
+                        app.run(debug=True)
+
+        - run & open:   http://127.0.0.1:5000/api/home
+
+->> Request Parsing & validation
+    - An API receives data from frontend applications, mobile apps, and other clients.
+        That data must be validated before processing.
+
+    Ex: a task creation request might receive:
+            { "title": "Learn Flask", "status": "PENDING"}
+
+        You should verify:
+                        - Is the request body valid JSON?
+                        - Is the title provided?
+                        - Is the title a string?
+                        - Is the title within the allowed length?
+                        - Is the status one of the supported values?
+
+    -> Using Flask-RESTful RequestParser
+        - includes reqparse for parsing and validating request arguments.
+        - reqparse is deprecated in Flask-RESTful, for new applications, prefer Marshmallow or another 
+            dedicated validation library.
+        - parse_args() validates the arguments and returns an error response when required validation fails.
+
+        Ex: 
+            from flask_restful import reqparse
+            task_parser = reqparse.RequestParser()
+            task_parser.add_argument(
+                "title", type=str, required=True, help="Task title is required")
+            task_parser.add_argument(
+                "status", type=str, choices=("PENDING", "IN_PROGRESS", "COMPLETED"), default="PENDING")
+
+            # use it inside resource
+                class TaskResource(Resource):
+                def post(self):
+                    data = task_parser.parse_args()
+                    return {"title": data["title"], "status": data["status"]}, 201
+
+->> Serialization - Converts Python objects or database models into a format that can be transferred, 
+                    such as JSON.
+
+        Ex: task = { "id": 1, "title": "Learn Flask", "status": "PENDING" }
+            # to JSON - { "id": 1, "title": "Learn Flask", "status": "PENDING" }
+
+->> Deserialization - Converts incoming JSON data into structured Python data that your application can 
+                        validate and process.
+
+        Ex: data = request.get_json()
+            title = data["title"]

@@ -1,0 +1,77 @@
+REST stands for Representational State Transfer.
+    REST API allows two applications to communicate over HTTP.
+
+    Client-server	    Frontend and backend have separate responsibilities
+    Stateless	        Each request contains the information needed to process it
+    Resource-based	    Data is represented as resources
+    Uniform interface	Consistent URLs and HTTP methods
+    Representation	    Resources can be transferred as JSON
+    Cacheable	        Responses can indicate whether caching is allowed
+
+->> HTTP Methods:
+        GET	        Retrieve data	        Get all tasks
+        POST	    Create data	            Create a task
+        PUT	        Replace a resource	    Replace a task
+        PATCH	    Partially update	    Update task status
+        DELETE	    Delete data	            Delete a task
+
+    -> Status Codes:
+        200	    OK	                    Successful GET or update
+        201	    Created	                Resource created successfully
+        204	    No Content	            Successful deletion without response body
+        400	    Bad Request	            Invalid input
+        401	    Unauthorized	        Authentication required or invalid
+        403	    Forbidden	            User lacks permission
+        404	    Not Found	            Resource does not exist
+        409	    Conflict	            Duplicate or conflicting data
+        422	    Unprocessable Content	Valid request format but invalid data
+        500	    Internal Server Error	Unexpected server-side error
+
+-> jsonify() converts Python dictionaries and lists into JSON HTTP responses.
+    It also sets the response content type to application/json.
+
+        Ex: return jsonify({
+                "name": "John",
+                "role": "Python Developer"
+            })
+
+-> Pagination - divides large datasets into smaller pages.
+
+        Ex: GET /api/tasks?page=1&per_page=10
+
+            page = request.args.get("page", 1, type=int)
+            per_page = request.args.get("per_page", 10, type=int)
+            page = max(page, 1)
+            per_page = min(max(per_page, 1), 100)
+
+            pagination = db.paginate(
+                select(Task).order_by(Task.id),
+                page=page,
+                per_page=per_page,
+                error_out=False
+            )
+
+-> Filtering
+    Ex: GET /api/tasks?status=COMPLETED
+
+        status = request.args.get("status")
+        query = select(Task)
+        if status:
+            query = query.where(Task.status == status)
+
+-> API Versioning
+    - As an API evolves, older clients may still depend on its existing structure.
+    - This allows you to introduce changes without immediately breaking older frontend applications.
+
+        Ex: /api/v1/tasks
+            /api/v2/tasks
+
+-> API Authentication & Security
+
+        User authentication	        Flask-Login or Flask-JWT-Extended
+        Permission checking	        Authorization decorators and ownership checks
+        Input validation	        Server-side validation or Marshmallow
+        SQL injection prevention	SQLAlchemy ORM / parameterized queries
+        Rate limiting	            Flask-Limiter
+        HTTPS	                    Production web server / reverse proxy
+        CSRF protection	            Flask-WTF for cookie-authenticated requests

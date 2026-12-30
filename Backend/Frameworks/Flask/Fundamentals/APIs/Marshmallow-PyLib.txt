@@ -1,0 +1,87 @@
+Marshmallow is a Python library used to validate, deserialize, and serialize data.
+    - useful when building REST APIs with SQLAlchemy.
+
+    -> Setup
+        - Install:  pip install marshmallow
+        
+        - Schema: defines which fields are accepted and how they should be validated.
+            # Create app/schemas/task_schema.py:
+
+                    from marshmallow import Schema, fields, validate
+                    class TaskSchema(Schema):
+                        id = fields.Int(dump_only=True)
+                        title = fields.Str(required=True, validate=validate.Length(min=1, max=100))
+                        status = fields.Str(load_default="PENDING",
+                            validate=validate.OneOf(["PENDING", "IN_PROGRESS","COMPLETED"]))
+
+            `dump_only=True	Returned in output, not accepted as input`
+            `load_only=True	Accepted as input, excluded from output`
+            `load_default	Default value during deserialization`
+            `validate	    Applies validation rules`
+
+        - Deserialize incoming data
+            # app/routes/task_routes.py:
+                    from marshmallow import ValidationError
+                    from app.schemas.task_schema import TaskSchema
+
+                    task_schema = TaskSchema()
+                    data = { "title": "Learn Marshmallow", "status": "PENDING" }
+                    try:
+                        validated_data = task_schema.load(data)
+                        print(validated_data)
+                    except ValidationError as err:
+                        print(err.messages)
+
+        - Serialize data
+            task = { "id": 1, "title": "Learn Marshmallow", "status": "PENDING" }
+            result = task_schema.dump(task)
+
+    -> Use Marshmallow in a Flask API
+        from flask import request
+        from flask_restful import Resource
+        from marshmallow import ValidationError
+
+        class TaskResource(Resource):
+            def post(self):
+                data = request.get_json(silent=True)
+
+                if not isinstance(data, dict):
+                    return {"error": "JSON object required"}, 400
+
+                try:
+                    validated_data = task_schema.load(data)
+                except ValidationError as err:
+                    return { "errors": err.messages }, 400
+
+                # Save validated_data using SQLAlchemy here.
+                return { "message": "Task data validated", "data": validated_data }, 201
+
+->> Marshmallow with SQLAlchemy
+    - to generate schemas based on your models.
+
+        Ex: # Model
+            class Task(db.Model):
+                id = db.Column(db.Integer, primary_key=True)
+                title = db.Column(db.String(100), nullable=False)
+                status = db.Column(db.String(20), default="PENDING")
+
+    -> Setup
+        - Install:  pip install marshmallow-sqlalchemy
+        
+        - # Create Model Schema:
+            from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
+            from app.models.task import Task
+            class TaskSchema(SQLAlchemyAutoSchema):
+                class Meta:
+                    model = Task
+                    load_instance = True
+
+        - # Create Schema Instance:
+            task_schema = TaskSchema()
+            tasks_schema = TaskSchema(many=True)
+
+        - # Serialize One Task:      result = task_schema.dump(task)
+            Serialize Multiple Task: result = tasks_schema.dump(tasks)
+
+        - # Deserialize into a model instance
+                task = task_schema.load( {"title": "Build Flask API"}, session=db.session )           
