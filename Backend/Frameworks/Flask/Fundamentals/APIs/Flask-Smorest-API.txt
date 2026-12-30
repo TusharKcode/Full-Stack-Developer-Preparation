@@ -1,0 +1,51 @@
+It combines:
+            - Flask Blueprints
+            - Marshmallow validation and serialization
+            - Request argument handling
+            - OpenAPI documentation
+            - Swagger UI integration
+
+    -> Setup
+        - Install:  pip install flask-smorest
+        - Config:
+            app.py (example):
+                    from flask import Flask
+                    from flask_smorest import Api
+
+                    app = Flask(__name__)
+
+                    app.config["API_TITLE"] = "Task Management API"
+                    app.config["API_VERSION"] = "v1"
+                    app.config["OPENAPI_VERSION"] = "3.0.3"
+                    app.config["OPENAPI_URL_PREFIX"] = "/"
+                    app.config["OPENAPI_SWAGGER_UI_PATH"] = "/swagger-ui"
+                    app.config["OPENAPI_SWAGGER_UI_URL"] = ("https://cdn.jsdelivr.net/npm/swagger-ui-dist/")
+
+                    api = Api(app)
+                    if __name__ == "__main__":
+                        app.run(debug=True)
+
+        - Create Blueprints & Resources
+            '@blp.arguments() decorator validates and deserializes incoming request data.'
+            '@blp.response() decorator serializes the returned data and documents the response.'
+            Ex: # app/routes/task_routes.py
+                    from flask_smorest import Blueprint
+                    from app.schemas.task_schema import TaskSchema
+
+                    blp = Blueprint( "tasks", "tasks",
+                        url_prefix="/api/tasks",
+                        description="Task management operations" )
+
+                    @blp.route("/")
+                    class TaskListResource:
+
+                        @blp.response(200, TaskSchema(many=True))
+                        def get(self):      # Fetch tasks from the database
+                            return []
+
+                        @blp.arguments(TaskSchema)
+                        @blp.response(201, TaskSchema)
+                        def post(self, task_data):      # Create and save task using task_data
+                            return task_data
+
+        - Register Blueprint:   api.register_blueprint(task_routes.blp)

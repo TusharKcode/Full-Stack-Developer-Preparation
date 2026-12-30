@@ -75,6 +75,7 @@
         "selectinload",
         "Setgid",
         "simplejwt",
+        "smorest",
         "sqlalchemy",
         "startapp",
         "startproject",

@@ -72,3 +72,12 @@
 
         Ex: data = request.get_json()
             title = data["title"]
+
+->> Swagger UI: Start flask application & visit: http://127.0.0.1:5000/swagger-ui
+
+        It provides an interactive interface where developers can:
+            - View available endpoints.
+            - Read API descriptions.
+            - Check required request parameters.
+            - View request and response schemas.
+            - Send test requests.
