@@ -1,0 +1,125 @@
+- Expected errors       Invalid input, record not found	    Return appropriate HTTP response
+- Unexpected errors	    Database failure, programming bug	Log the error and return a safe response
+
+->> Flask provides @app.errorhandler() to define custom error responses.
+
+    Ex: @app.errorhandler(404)
+        def not_found(error):
+            return jsonify({ "success": False, "message": "Resource not found" }), 404
+
+->> Flask provides abort() to stop request processing and raise an HTTP error.
+
+    Ex: @app.route("/tasks/<int:task_id>")
+        def get_task(task_id):
+            task = next( (task for task in tasks if task["id"] == task_id), None )
+            if task is None:
+                abort(404)
+            return task
+
+->> For every HTTP error, you can handle all HTTPException instances centrally.
+    - Using error.get_response() helps preserve the original HTTP status and relevant headers.
+
+        Ex: from werkzeug.exceptions import HTTPException
+            def register_error_handlers(app):
+                @app.errorhandler(HTTPException)
+                def handle_http_error(error):
+                    response = error.get_response()
+                    response.data = app.json.dumps({
+                        "success": False,
+                        "error": {
+                            "code": error.name.upper().replace(" ", "_"),
+                            "message": error.description
+                        }})
+                    response.content_type = "application/json"
+                    return response
+
+->> Custom exception classes - application-specific errors
+
+    Ex: 
+        app/exceptions.py: # Exception Class
+            class AppError(Exception):
+                def __init__(self, message, status_code=400):
+                    self.message = message
+                    self.status_code = status_code
+                    super().__init__(message)
+
+        app/errors.py: 
+            from app.exceptions import AppError
+            def register_error_handlers(app):
+                @app.errorhandler(AppError)
+                def handle_app_error(error):
+                    return jsonify({
+                        "success": False,
+                        "error": {"message": error.message}}), error.status_code
+
+        @task_bp.route("/tasks/<int:task_id>")
+        def get_task(task_id):
+            if task_id != 1:
+                raise AppError("Task not found", 404)
+            return {"id": 1, "title": "Learn Flask"}
+
+->> Unexpected errors should be logged internally, but users should receive a generic message.
+
+    Ex: from flask import jsonify
+        @app.errorhandler(500)
+        def handle_server_error(error):
+            app.logger.error("An internal server error occurred", exc_info=error)
+            return jsonify({ "success": False, "message": "Something went wrong. Please try again later."}), 
+                500
+
+->> Python Logging
+    - Logging records events that happen while an application runs.
+    - Use Python's built-in logging module.
+
+    -> Logging Levels
+        DEBUG	    Detailed debugging information	Query execution details
+        INFO	    Normal application activity	    User logged in
+        WARNING	    Something unusual happened	    Repeated failed login
+        ERROR	    An operation failed	            Database operation failed
+        CRITICAL	Serious application failure	    Application cannot start
+
+    Ex: # basic
+        import logging
+
+        logging.basicConfig(level=logging.INFO)
+
+        logger = logging.getLogger(__name__)
+
+        logger.debug("Debug information")
+        logger.info("Application started")
+        logger.warning("Unexpected activity")
+        logger.error("Operation failed")
+        logger.critical("Critical application failure")
+
+    -> Flask provides app.logger for application-level logging.
+        Ex: @app.route("/")
+            def home():
+                app.logger.info("Home page accessed")
+                return "Welcome to Flask"
+
+    -> Use logger.exception() inside an except block, automatically includes the exception traceback.
+        Ex: try:
+                result = 10 / 0
+            except ZeroDivisionError:
+                app.logger.exception("Calculation failed")
+
+->> Python provides RotatingFileHandler, which automatically rotates log files when they reach a configured 
+    size. To store logs in a file.
+        Add this handler to the handlers section of your logging configuration
+
+->> Request logging and monitoring
+    - In larger applications, you may want to identify which request generated a particular error.
+        A useful technique is a request ID or correlation ID.
+
+        Ex: Request ID: abc123
+            Method: POST
+            Endpoint: /api/tasks
+            Status: 500
+
+    - use Flask's before_request and after_request hooks to record request details.
+
+    -> For production applications, monitoring and centralized log tools can help:
+            - Sentry: Error tracking and exception monitoring.
+            - AWS CloudWatch: Cloud application logs and monitoring.
+            - Grafana Loki: Centralized log collection and querying.
+            - ELK Stack: Elasticsearch, Logstash and Kibana for log analysis.
