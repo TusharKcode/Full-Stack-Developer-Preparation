@@ -1,0 +1,115 @@
+Pytest is a popular Python testing framework.
+
+    It helps you:
+                - Write simple test functions.
+                - Run multiple tests automatically.
+                - Reuse test setup through fixtures.
+                - Generate readable test reports.
+                - Test Flask routes and database operations.
+
+->> Setup:
+    - Install:  pip install pytest
+    - Check:    pytest --version
+
+        # generate a coverage report
+            - Install:  pip install pytest-cov
+            - Run:  pytest --cov=app --cov-report=term-missing
+
+-> Pytest Commands
+                    pytest	                    Run all tests
+                    pytest -v	                Detailed test output
+                    pytest tests/test_tasks.py	Run one test file
+                    pytest -k login	            Run tests matching a name
+                    pytest -x	                Stop after first failure
+                    pytest --tb=short	        Short traceback
+                    pytest --maxfail=2	        Stop after two failures
+
+-> The assert statement checks whether a condition is true. If the condition is false, Pytest reports a 
+    failed test.
+
+-> Flask provides a built-in test client that lets you send HTTP requests to your application without 
+    running a live server.
+    Useful for testing REST APIs.
+
+        Ex: # Run: 'pytest'
+            from flask import Flask, jsonify
+
+            app = Flask(__name__)
+            @app.route("/")
+            def home():
+                return jsonify({"message": "Welcome to Flask"})
+
+            @app.route("/health")
+            def health():
+                return jsonify({"status": "healthy"})
+
+            from app import app
+
+        def test_home_route():
+            client = app.test_client()
+            response = client.get("/")
+            assert response.status_code == 200
+            assert response.json == {"message": "Welcome to Flask"}
+
+        def test_health_route():
+            client = app.test_client()
+            response = client.get("/health")
+            assert response.status_code == 200
+            assert response.json["status"] == "healthy"
+
+->> Pytest Fixtures
+    - It provides reusable setup data or resources for tests.
+        Ex: Instead of creating a new Flask test client inside every test function, create a fixture. 
+
+    Ex: conftest.py is automatically discovered by Pytest.
+        # tests/conftest.py
+            import pytest
+            from app import create_app
+
+            @pytest.fixture
+            def app():
+                app = create_app()
+                app.config.update({ "TESTING": True, "SECRET_KEY": "test-secret" })
+                yield app
+
+            @pytest.fixture
+            def client(app):
+                return app.test_client()
+
+        # use it in, tests/test_routes.py
+            def test_home_route(client):
+                response = client.get("/")
+                assert response.status_code == 200
+
+-> When testing applications with Flask-SQLAlchemy, use a separate test database.
+    - A common approach is an in-memory SQLite database.
+
+    Ex: import pytest
+        from app import create_app
+        from app.extensions import db
+
+        @pytest.fixture
+        def app():
+            app = create_app()
+            app.config.update({ "TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://", 
+                                "SECRET_KEY": "test-secret" })
+
+            with app.app_context():
+                db.create_all()
+                yield app
+
+                db.session.remove()
+                db.drop_all()
+
+        # tests/test_database.py
+            from app.models import Task
+            from app.extensions import db
+
+            def test_create_task(app):
+                with app.app_context():
+                    task = Task(title="Testing Database")
+                    db.session.add(task)
+                    db.session.commit()
+                    saved_task = db.session.get(Task, task.id)
+                    assert saved_task is not None
+                    assert saved_task.title == "Testing Database"

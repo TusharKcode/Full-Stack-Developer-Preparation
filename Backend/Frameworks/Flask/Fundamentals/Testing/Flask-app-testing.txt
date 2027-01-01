@@ -1,0 +1,73 @@
+Software testing means checking whether an application behaves as expected.
+    Types:
+            Unit testing	        Test individual functions	        Test password validation
+            Integration testing	    Test multiple components together	Test API with database
+            Functional testing	    Test application features	        Test task creation
+            API testing	            Test HTTP endpoints	                Test POST /api/tasks
+            Regression testing	    Ensure old features still work	    Retest login after updates
+            Security testing	    Check security weaknesses	        Test unauthorized access
+
+->> Mocking in Flask Test
+    - Mocking replaces a real dependency with a controlled test object.
+    When application depends on external services:
+                                        - Payment gateways.
+                                        - Email services.
+                                        - AI APIs.
+                                        - Cloud storage.
+                                        - Third-party authentication providers.
+
+    Ex: from unittest.mock import patch
+
+        def test_send_email():
+            with patch("app.services.email.send_email") as mock_email:
+                mock_email.return_value = True
+                result = mock_email("user@example.com","Welcome")
+                assert result is True
+                mock_email.assert_called_once()
+
+->> Continuous Integration (CI)
+    - In professional development, tests should run automatically whenever developers push code or open a 
+        pull request.
+
+        Workflow:
+                          Developer updates code
+                                    ↓
+                              Push to GitHub
+                                    ↓
+                        GitHub Actions runs Pytest
+                                    ↓
+                    Tests pass              Tests fail
+                (Continue pipeline)       (Fix the issue)              
+
+            # GitHub Actions is commonly used to automate testing.
+
+
+    Ex: .github/workflows/tests.yml
+
+            name: Flask Tests
+
+            on:
+                push:
+                pull_request:
+
+            jobs:
+                test:
+                    runs-on: ubuntu-latest
+
+                    steps:
+                        - name: Checkout code
+                          uses: actions/checkout@v4
+
+                        - name: Set up Python
+                          uses: actions/setup-python@v5
+                          with:
+                            python-version: "3.12"
+
+                        - name: Install dependencies
+                          run: |
+                            python -m pip install --upgrade pip
+                            pip install -r requirements.txt
+                            pip install pytest
+
+                        - name: Run tests
+                          run: pytest -v
